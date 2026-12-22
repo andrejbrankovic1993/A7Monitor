@@ -19,7 +19,12 @@ jobs:
           sleep 2
           MOCK_HOST=127.0.0.1 swift test
   ipa:
-    runs-on: xcode-27
+    # Any one of these is enough; GitHub is sometimes short of a given Mac type.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -42,5 +47,5 @@ jobs:
           zip -qry A7Monitor.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
-          name: A7Monitor
+          name: A7Monitor-${{ matrix.os }}
           path: A7Monitor/A7Monitor.ipa
